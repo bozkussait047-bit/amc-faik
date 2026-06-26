@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AMCI FAİK</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #000; overflow: hidden; }
+canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const fontSize = 24;
+const text = 'AMCI FAİK   ';
+ctx.font = `bold ${fontSize}px monospace`;
+const textWidth = ctx.measureText(text).width;
+const rowHeight = fontSize + 14;
+const rows = Math.floor(canvas.height / rowHeight);
+
+const lanes = Array(rows).fill(0).map((_, i) => ({
+  x: -(i * textWidth / rows) % textWidth,
+  speed: 1.5 + (i % 3) * 0.5
+}));
+
+const pinks = ['#ff69b4', '#ff1493', '#ff85c2', '#e91e8c', '#ff4da6'];
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.font = `bold ${fontSize}px monospace`;
+
+  for (let i = 0; i < lanes.length; i++) {
+    const lane = lanes[i];
+    const y = i * rowHeight + fontSize;
+    const color = pinks[i % pinks.length];
+    ctx.fillStyle = color;
+
+    let x = lane.x % textWidth;
+    if (x > 0) x -= textWidth;
+
+    while (x < canvas.width) {
+      ctx.fillText(text, x, y);
+      x += textWidth;
+    }
+
+    lane.x += lane.speed;
+    if (lane.x >= textWidth) lane.x -= textWidth;
+  }
+}
+
+setInterval(draw, 33);
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+});
+</script>
+</body>
+</html>
